@@ -23,6 +23,7 @@ import com.fnch.hrconnect.common.AppConfig
 import com.fnch.hrconnect.common.AppLogger
 import com.fnch.hrconnect.data.repository.NetLibAuthRepository
 import com.fnch.hrconnect.data.repository.NetLibRegistrationRepository
+import com.fnch.hrconnect.data.repository.NetLibVacancyRepository
 import com.fnch.hrconnect.data.storage.SharedPrefsSessionStorage
 import com.fnch.hrconnect.domain.model.UserProfile
 import com.fnch.hrconnect.domain.model.UserRole
@@ -33,6 +34,10 @@ import com.fnch.hrconnect.presentation.auth.AuthScreen
 import com.fnch.hrconnect.presentation.auth.PostLoginLoadingScreen
 import com.fnch.hrconnect.presentation.registration.RegistrationController
 import com.fnch.hrconnect.presentation.registration.RegistrationScreen
+import com.fnch.hrconnect.presentation.vacancies.VacanciesController
+import com.fnch.hrconnect.presentation.vacancies.VacanciesMainScreen
+import com.fnch.hrconnect.presentation.vacancies.VacancyDetailScreen
+import com.fnch.hrconnect.presentation.vacancies.VacancyFormScreen
 import com.fnch.netlib.NetLibClientFactory
 import com.fnch.netlib.core.NetworkConfig
 import com.fnch.uikit.components.button.HrButton
@@ -43,7 +48,7 @@ import com.fnch.uikit.components.navigation.HrTopAppBar
 import com.fnch.uikit.theme.HrTheme
 
 /**
- * Описание назначения класса: Корневой Composable приложения HR Connect (Спринты 3–4: Регистрация, Авторизация, Post-Login Loading и сохранение сессии).
+ * Описание назначения класса: Корневой Composable приложения HR Connect (Спринты 1–5: Регистрация, Авторизация, Post-Login Loading, Вакансии).
  * Дата создания: 08-12-2026
  * Автор создания: Участник
  */
@@ -55,11 +60,21 @@ fun HrConnectApp(appContext: Context) {
             NetLibClientFactory(NetworkConfig(baseUrl = AppConfig.BASE_API_URL))
         }
         val authRepository = remember { NetLibAuthRepository(netClients.authClient) }
+        val vacancyRepository = remember {
+            NetLibVacancyRepository(
+                vacancyClient = netClients.vacancyClient,
+                applicantClient = netClients.applicantClient,
+                dictionaryClient = netClients.dictionaryClient,
+            )
+        }
         val registrationController = remember {
             RegistrationController(RegisterUseCase(NetLibRegistrationRepository(netClients.authClient)))
         }
         val authController = remember {
             AuthController(LoginUseCase(authRepository, sessionStorage))
+        }
+        val vacanciesController = remember {
+            VacanciesController(vacancyRepository)
         }
 
         val restoredSession = remember { sessionStorage.loadSession() }
@@ -86,7 +101,7 @@ fun HrConnectApp(appContext: Context) {
             }
         }
 
-        when (currentRoute) {
+        when (val route = currentRoute) {
             is AppRoute.Registration -> RegistrationScreen(
                 controller = registrationController,
                 onNavigateToAuth = { currentRoute = AppRoute.Authorization },
@@ -105,9 +120,26 @@ fun HrConnectApp(appContext: Context) {
                     currentRoute = routeFromKey(savedKey)
                 },
             )
-            else -> WorkspaceShellPlaceholder(
-                currentRoute = currentRoute,
+            is AppRoute.VacancyDetail -> VacancyDetailScreen(
+                vacancyId = route.vacancyId,
+                controller = vacanciesController,
                 currentUser = currentUser,
+                onBack = { currentRoute = AppRoute.Vacancies },
+                onEditClick = { vacancy ->
+                    vacanciesController.startEditForm(vacancy)
+                    currentRoute = AppRoute.VacancyEdit(vacancy.id)
+                },
+                onDeleted = { currentRoute = AppRoute.Vacancies },
+            )
+            is AppRoute.VacancyCreate, is AppRoute.VacancyEdit -> VacancyFormScreen(
+                controller = vacanciesController,
+                onClose = { currentRoute = AppRoute.Vacancies },
+                onSaved = { currentRoute = AppRoute.Vacancies },
+            )
+            else -> MainTabbedWorkspace(
+                currentRoute = route,
+                currentUser = currentUser,
+                vacanciesController = vacanciesController,
                 onTabSelected = { tab ->
                     val nextRoute = when (tab) {
                         HrBottomTab.HR_BOARD -> AppRoute.HrBoard
@@ -116,6 +148,13 @@ fun HrConnectApp(appContext: Context) {
                     }
                     sessionStorage.saveLastRoute(nextRoute.routeKey)
                     currentRoute = nextRoute
+                },
+                onCreateVacancy = {
+                    vacanciesController.startCreateForm()
+                    currentRoute = AppRoute.VacancyCreate
+                },
+                onOpenVacancyDetail = { vacancyId ->
+                    currentRoute = AppRoute.VacancyDetail(vacancyId)
                 },
                 onLogout = {
                     AppLogger.info("HrConnectApp", "Пользователь вышел из системы", currentUser.email)
@@ -135,10 +174,13 @@ private fun routeFromKey(key: String?): AppRoute = when (key) {
 }
 
 @Composable
-private fun WorkspaceShellPlaceholder(
+private fun MainTabbedWorkspace(
     currentRoute: AppRoute,
     currentUser: UserProfile,
+    vacanciesController: VacanciesController,
     onTabSelected: (HrBottomTab) -> Unit,
+    onCreateVacancy: () -> Unit,
+    onOpenVacancyDetail: (String) -> Unit,
     onLogout: () -> Unit,
 ) {
     val selectedTab = when (currentRoute) {
@@ -160,30 +202,45 @@ private fun WorkspaceShellPlaceholder(
             )
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(HrTheme.colors.white)
-                .padding(padding)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = "Добро пожаловать, ${currentUser.fullName}",
-                style = HrTheme.typography.subheader,
+        when (selectedTab) {
+            HrBottomTab.VACANCIES -> VacanciesMainScreen(
+                controller = vacanciesController,
+                currentUser = currentUser,
+                onCreateVacancyClick = onCreateVacancy,
+                onVacancyClick = { vacancy -> onOpenVacancyDetail(vacancy.id) },
+                modifier = Modifier.padding(padding),
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Роль: ${currentUser.role.displayName}",
-                style = HrTheme.typography.bodySmall.copy(color = HrTheme.colors.secondary),
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-            HrButton(
-                text = "Выйти из аккаунта",
-                onClick = onLogout,
-                variant = HrButtonVariant.SECONDARY,
-            )
+            else -> Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(HrTheme.colors.white)
+                    .padding(padding)
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = selectedTab.title,
+                    style = HrTheme.typography.screenHeader,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "${currentUser.fullName} (${currentUser.role.displayName})",
+                    style = HrTheme.typography.bodySmall.copy(color = HrTheme.colors.secondary),
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                HrButton(
+                    text = "Перейти к вакансиям",
+                    onClick = { onTabSelected(HrBottomTab.VACANCIES) },
+                    variant = HrButtonVariant.PRIMARY,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                HrButton(
+                    text = "Выйти из аккаунта",
+                    onClick = onLogout,
+                    variant = HrButtonVariant.SECONDARY,
+                )
+            }
         }
     }
 }

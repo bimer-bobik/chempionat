@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         AppLogger.info("MainActivity", "onCreate", "Инициализация приложения HR Connect")
         setContent {
-            HrConnectApp()
+            HrConnectApp(appContext = applicationContext)
         }
     }
 

@@ -11,10 +11,11 @@
 - **Добавлен:** `app/src/main/java/com/fnch/hrconnect/presentation/applicants/ApplicantsMainScreen.kt`
 - **Изменён:** `app/src/main/java/com/fnch/hrconnect/presentation/navigation/HrConnectApp.kt`
 
-## Состав папки (готово к запуску на любом ПК)
+## Состав папки (накопительно со всеми предыдущими спринтами, готово к запуску)
 - `UIKit/` — библиотека дизайн-системы
+- `StoryBook/` — демо-приложение UIKit
 - `NetLib/` — сетевая библиотека
-- `HRConnect/` — приложение на точном состоянии `Sprint-6` (ветка `candidates-screens`)
+- `HRConnect/` — приложение на точном состоянии `Sprint-6` (содержит всё из предыдущих спринтов + новые и обновлённые файлы ветки `candidates-screens`)
 
 ## Как запустить в Android Studio Panda 2
 1. Откройте папку `Sprint-6/HRConnect` через **File → Open**.

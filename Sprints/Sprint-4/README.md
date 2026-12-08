@@ -15,10 +15,11 @@
 - **Добавлен:** `app/src/main/java/com/fnch/hrconnect/presentation/auth/PostLoginLoadingScreen.kt`
 - **Изменён:** `app/src/main/java/com/fnch/hrconnect/presentation/navigation/HrConnectApp.kt`
 
-## Состав папки (готово к запуску на любом ПК)
+## Состав папки (накопительно со всеми предыдущими спринтами, готово к запуску)
 - `UIKit/` — библиотека дизайн-системы
+- `StoryBook/` — демо-приложение UIKit
 - `NetLib/` — сетевая библиотека
-- `HRConnect/` — приложение на точном состоянии `Sprint-4` (ветка `auth-screen`)
+- `HRConnect/` — приложение на точном состоянии `Sprint-4` (содержит всё из предыдущих спринтов + новые и обновлённые файлы ветки `auth-screen`)
 
 ## Как запустить в Android Studio Panda 2
 1. Откройте папку `Sprint-4/HRConnect` через **File → Open**.

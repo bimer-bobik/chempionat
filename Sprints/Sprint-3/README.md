@@ -19,10 +19,11 @@
 - **Добавлен:** `app/src/main/java/com/fnch/hrconnect/presentation/registration/RegistrationScreen.kt`
 - **Добавлен:** `app/src/test/java/com/fnch/hrconnect/RegistrationTddTest.kt`
 
-## Состав папки (готово к запуску на любом ПК)
+## Состав папки (накопительно со всеми предыдущими спринтами, готово к запуску)
 - `UIKit/` — библиотека дизайн-системы
+- `StoryBook/` — демо-приложение UIKit
 - `NetLib/` — сетевая библиотека
-- `HRConnect/` — приложение на точном состоянии `Sprint-3` (ветка `registration-screen`)
+- `HRConnect/` — приложение на точном состоянии `Sprint-3` (содержит всё из предыдущих спринтов + новые и обновлённые файлы ветки `registration-screen`)
 
 ## Как запустить в Android Studio Panda 2
 1. Откройте папку `Sprint-3/HRConnect` через **File → Open**.

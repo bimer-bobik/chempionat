@@ -8,7 +8,9 @@ version = "1.0.0"
 
 android {
     namespace = "com.fnch.uikit"
-    compileSdk = 35
+    compileSdk {
+        version = release(37)
+    }
 
     defaultConfig {
         minSdk = 34

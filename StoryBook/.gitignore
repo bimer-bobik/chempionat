@@ -1,0 +1,12 @@
+*.iml
+.gradle/
+.kotlin/
+gradle/gradle-daemon-jvm.properties
+/local.properties
+/.idea/
+.DS_Store
+/build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/

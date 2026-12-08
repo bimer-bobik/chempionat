@@ -1,4 +1,4 @@
-package com.fnch.storybook
+:package com.fnch.storybook
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

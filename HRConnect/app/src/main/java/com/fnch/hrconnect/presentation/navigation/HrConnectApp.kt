@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.fnch.hrconnect.common.AppConfig
 import com.fnch.hrconnect.common.AppLogger
+import com.fnch.hrconnect.data.repository.NetLibApplicantRepository
 import com.fnch.hrconnect.data.repository.NetLibAuthRepository
 import com.fnch.hrconnect.data.repository.NetLibRegistrationRepository
 import com.fnch.hrconnect.data.repository.NetLibVacancyRepository
@@ -29,6 +30,8 @@ import com.fnch.hrconnect.domain.model.UserProfile
 import com.fnch.hrconnect.domain.model.UserRole
 import com.fnch.hrconnect.domain.usecase.LoginUseCase
 import com.fnch.hrconnect.domain.usecase.RegisterUseCase
+import com.fnch.hrconnect.presentation.applicants.ApplicantsController
+import com.fnch.hrconnect.presentation.applicants.ApplicantsMainScreen
 import com.fnch.hrconnect.presentation.auth.AuthController
 import com.fnch.hrconnect.presentation.auth.AuthScreen
 import com.fnch.hrconnect.presentation.auth.PostLoginLoadingScreen
@@ -48,7 +51,7 @@ import com.fnch.uikit.components.navigation.HrTopAppBar
 import com.fnch.uikit.theme.HrTheme
 
 /**
- * Описание назначения класса: Корневой Composable приложения HR Connect (Спринты 1–5: Регистрация, Авторизация, Post-Login Loading, Вакансии).
+ * Описание назначения класса: Корневой Composable приложения HR Connect (Спринты 1–6: Регистрация, Авторизация, Вакансии, Соискатели).
  * Дата создания: 08-12-2026
  * Автор создания: Участник
  */
@@ -75,6 +78,9 @@ fun HrConnectApp(appContext: Context) {
         }
         val vacanciesController = remember {
             VacanciesController(vacancyRepository)
+        }
+        val applicantsController = remember {
+            ApplicantsController(NetLibApplicantRepository(netClients.applicantClient))
         }
 
         val restoredSession = remember { sessionStorage.loadSession() }
@@ -140,6 +146,7 @@ fun HrConnectApp(appContext: Context) {
                 currentRoute = route,
                 currentUser = currentUser,
                 vacanciesController = vacanciesController,
+                applicantsController = applicantsController,
                 onTabSelected = { tab ->
                     val nextRoute = when (tab) {
                         HrBottomTab.HR_BOARD -> AppRoute.HrBoard
@@ -178,6 +185,7 @@ private fun MainTabbedWorkspace(
     currentRoute: AppRoute,
     currentUser: UserProfile,
     vacanciesController: VacanciesController,
+    applicantsController: ApplicantsController,
     onTabSelected: (HrBottomTab) -> Unit,
     onCreateVacancy: () -> Unit,
     onOpenVacancyDetail: (String) -> Unit,
@@ -210,6 +218,10 @@ private fun MainTabbedWorkspace(
                 onVacancyClick = { vacancy -> onOpenVacancyDetail(vacancy.id) },
                 modifier = Modifier.padding(padding),
             )
+            HrBottomTab.APPLICANTS -> ApplicantsMainScreen(
+                controller = applicantsController,
+                modifier = Modifier.padding(padding),
+            )
             else -> Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -230,8 +242,8 @@ private fun MainTabbedWorkspace(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 HrButton(
-                    text = "Перейти к вакансиям",
-                    onClick = { onTabSelected(HrBottomTab.VACANCIES) },
+                    text = "Перейти к соискателям",
+                    onClick = { onTabSelected(HrBottomTab.APPLICANTS) },
                     variant = HrButtonVariant.PRIMARY,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
